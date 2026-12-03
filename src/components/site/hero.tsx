@@ -16,9 +16,14 @@ const GREENS = ["#28cf8b", "#7ee2b8", "#14a86c", "#b6f0d6"];
 
 // The gauge arcs draw in once on first paint, one after another: protein,
 // then carbs, then fat, each starting as the last one lands. With reduced
-// motion there is no animation and they are fully drawn.
+// motion there is no animation and they are fully drawn. An arc stays hidden
+// until its turn: at full dash offset its round caps still paint as dots.
 const GAUGE_CSS = `
-@keyframes hero-arc-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes hero-arc-draw {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  0.1% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .hero-arc { stroke-dasharray: 1; animation: hero-arc-draw .5s cubic-bezier(.3,.7,.2,1) both; }
 }
