@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored shadcn / Magic UI components, kept as the registry ships them.
     "src/components/ui/**",
+    // Vendored by flow's policy-install; rewritten on each install.
+    ".github/flow/**",
   ]),
 ]);
 

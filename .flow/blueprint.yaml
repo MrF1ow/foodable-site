@@ -1,0 +1,7 @@
+version: 1
+scanned: 4d1ba8cde7f13c3e21cb6818e48885c93644463c
+areas:
+  - id: risk
+    paths:
+      - .github/workflows/**
+    review: council
