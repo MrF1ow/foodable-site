@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
 import { shot, Themed } from "./themed-shot";
 
-// Tool names are real tools in MrF1ow/foodable (src/mcp/tools-list.snapshot.json)
-// and `card` is a file in public/shots/chat/.
+// Tool names are real tools in MrF1ow/foodable
+// (apps/api/tests/snapshots/tools-list.snapshot.json) and `card` is a file in public/shots/chat/.
 const SCENES = [
   {
     prompt: "We're out of milk, add it to the Costco list.",
@@ -166,8 +166,8 @@ export function Chat() {
             Foodable&apos;s own cards, light or dark to match your chat.
           </p>
           <div className="mt-7 flex gap-7">
-            <Fact value={73} label="tools" count={hydrated && !reduced} />
-            <Fact value={8} label="in-chat cards" count={hydrated && !reduced} />
+            <Fact value={100} label="tools" count={hydrated && !reduced} />
+            <Fact value={13} label="in-chat cards" count={hydrated && !reduced} />
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
             {["Claude", "Grok", "Any MCP client"].map((c) => (
@@ -320,7 +320,6 @@ function Card({
   alt: string;
 }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={shot("chat", name, theme)}
       alt={alt}

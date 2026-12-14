@@ -46,8 +46,8 @@ const FAQ: { q: string; a: ReactNode }[] = [
     a: "That’s the point. The owner adds household members, everyone signs in with their own username, and each person keeps their own goals and food log while sharing the kitchen.",
   },
   {
-    q: "What’s coming next?",
-    a: "A lot. This is version one. Next up are a barcode scanner, a score for the foods you buy (weighted the way you choose), and sharing a recipe or grocery list by link.",
+    q: "Can it scan barcodes, score foods or share a recipe?",
+    a: "Yes to all three. The app scans barcodes with your phone’s camera, and your assistant can score the foods you buy. A recipe or grocery list can be shared by link too. That one is off until you switch on its flag, because the link opens without signing in.",
   },
   {
     q: "Is the nutrition info medical advice?",
