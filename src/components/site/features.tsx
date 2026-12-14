@@ -27,7 +27,7 @@ const NUTRITION = [
   { label: "Caffeine", pct: 45, bar: "bg-fat", value: "180 / 400 mg" },
 ];
 
-const FILES = ["meals.csv", "fridge.csv", "recipes.csv", "weight.csv"];
+const FILES = ["meals.csv", "water.csv", "weight.csv", "goals.csv"];
 
 function Card({
   title,

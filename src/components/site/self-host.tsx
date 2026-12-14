@@ -13,8 +13,8 @@ import { Reveal } from "./reveal";
 
 const NEEDS = [
   {
-    title: "Bun",
-    body: "The runtime. One install command and you’re set.",
+    title: "Bun and uv",
+    body: "Bun runs the web app and uv sets up the Python api. Each is a one-line install.",
   },
   {
     title: "A Postgres database",
@@ -94,12 +94,14 @@ export function SelfHost() {
             Doing it by hand is just a handful of commands.
           </p>
           <Terminal
-            className="h-auto max-h-none w-full max-w-none overflow-x-auto rounded-[20px] border-line bg-raised text-muted-foreground [&_.rounded-full]:bg-track [&_pre]:min-h-[268px] [&_pre]:px-5 [&_pre]:py-4"
+            className="h-auto max-h-none w-full max-w-none overflow-x-auto rounded-[20px] border-line bg-raised text-muted-foreground [&_.rounded-full]:bg-track [&_pre]:min-h-[344px] [&_pre]:px-5 [&_pre]:py-4"
             sequence
             startOnView
           >
             <TypingAnimation>$ git clone https://github.com/MrF1ow/foodable</TypingAnimation>
-            <TypingAnimation>$ cd foodable &amp;&amp; bun install</TypingAnimation>
+            <TypingAnimation>
+              $ cd foodable &amp;&amp; bun install &amp;&amp; uv sync --directory apps/api
+            </TypingAnimation>
             <AnimatedSpan className="text-muted-foreground">
               ✔ Dependencies installed
             </AnimatedSpan>
@@ -109,10 +111,19 @@ export function SelfHost() {
               ✔ OAuth client and session secret ready, paste into .env
             </AnimatedSpan>
             <TypingAnimation>$ bun run db:migrate</TypingAnimation>
+            <TypingAnimation>
+              $ bun run gen:all &amp;&amp; bun run widgets:build
+            </TypingAnimation>
             <AnimatedSpan className="text-muted-foreground">
-              ✔ Migrations applied
+              ✔ Migrations applied, widgets built
             </AnimatedSpan>
-            <TypingAnimation>$ bun src/index.ts</TypingAnimation>
+            <TypingAnimation>
+              $ PORT=8000 uv run --frozen --directory apps/api \
+            </TypingAnimation>
+            <TypingAnimation>
+              {"    --env-file ../../.env python -m foodable_api.serve"}
+            </TypingAnimation>
+            <TypingAnimation>$ bun run start</TypingAnimation>
             <AnimatedSpan className="text-brand-text">
               🥗 Foodable is cooking on http://localhost:8080
             </AnimatedSpan>

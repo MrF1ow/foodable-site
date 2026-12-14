@@ -174,7 +174,6 @@ export function AppDemo() {
           >
             <Themed
               light={
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={shot("app", page, "light")}
                   alt={ALT[page]}
@@ -182,7 +181,6 @@ export function AppDemo() {
                 />
               }
               dark={
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={shot("app", page, "dark")}
                   alt={ALT[page]}

@@ -27,7 +27,7 @@ There is no formatter yet. Do not add Prettier: the owner wants Bun-only tooling
 - `src/components/ui/` holds vendored shadcn / Magic UI components, kept as the registry ships them and excluded from lint. Two local changes: `safari.tsx` and `iphone.tsx` add a per-instance `useId()` suffix to their SVG mask and clip ids, and `magic-card.tsx` ignores touch pointers so its glow is mouse-only (marked "Local change"). Keep both if you re-pull them (see Gotchas).
 - `src/lib/site.ts` holds the site, repo, docs and upstream URLs. Link through these constants and never hardcode the URLs.
 - `src/app/globals.css` holds the theme tokens. Besides the shadcn ones it has the design tokens `--panel`, `--raised`, `--track`, `--line`, `--text-2`, `--text-3`, `--accent-text` and `--glass`, exposed as Tailwind colours (`bg-panel`, `bg-raised`, `bg-track`, `border-line`, `text-faint`, `text-brand-text`, `bg-glass`). `--text-2` is `text-muted-foreground`.
-- `public/shots/{app,phone,chat}/` hold the app screenshots, `public/brand/` the logo SVGs. The loose `public/shots/*.webp` files are the old shots, still used by sections not yet rebuilt (`legacyShot` in `themed-shot.tsx`).
+- `public/shots/{app,phone,chat}/` hold the app screenshots, `public/brand/` the logo SVGs.
 
 ## Brand and design
 
@@ -43,8 +43,9 @@ There is no formatter yet. Do not add Prettier: the owner wants Bun-only tooling
 
 Every claim on the page must be true of the main repo. Check there before changing any number or feature claim:
 
-- **Tool count (73)** comes from `src/mcp/tools-list.snapshot.json` in `MrF1ow/foodable`.
-- **In-chat card count (8)** is the client-reachable entries in `WIDGET_TEMPLATES` in its `src/widgets.ts`. `component-gallery` is dev-only and not counted.
+- **Tool count (100)**: `apps/api/tests/snapshots/tools-list.snapshot.json` in `MrF1ow/foodable` lists 104, less 4 `mcp-share-links` tools (off by default).
+- **In-chat card count (13)** is `WIDGET_TEMPLATES` in its `packages/widgets/build.ts`, less dev-only `component-gallery`.
+- **Export files** are what `export_all_data` zips (`meals`, `water`, `weight`, `goals`, …).
 - **Tool names** in the Chat section's demo conversation must be real tools.
 - **Supported clients:** any MCP client over HTTP with OAuth. The owner uses Claude and Grok.
 - **Self-host steps** mirror `README.md` and `docs/self-hosting.md` there.

@@ -254,7 +254,6 @@ export function Tour() {
                       >
                         <Themed
                           light={
-                            // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={shot("phone", name, "light")}
                               alt={`The ${name} screen of the Foodable app`}
@@ -263,7 +262,6 @@ export function Tour() {
                             />
                           }
                           dark={
-                            // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={shot("phone", name, "dark")}
                               alt={`The ${name} screen of the Foodable app`}
