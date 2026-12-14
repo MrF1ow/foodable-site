@@ -7,7 +7,7 @@ watches:
   - next.config.ts
   - wrangler.jsonc
   - .agents/skills/foodable-site-test/shoot.ts
-updated: "a75ffcd471e50fa5e610101b39bdc4f61e9a78e3"
+updated: "89dc167f2cf7a09df3b9099c3a291ba211f2183d"
 ---
 
 # Run, test and verify foodable-site

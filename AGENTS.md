@@ -43,12 +43,12 @@ There is no formatter yet. Do not add Prettier: the owner wants Bun-only tooling
 
 Every claim on the page must be true of the main repo. Check there before changing any number or feature claim:
 
-- **Tool count (100)** comes from `apps/api/tests/snapshots/tools-list.snapshot.json` in `MrF1ow/foodable`, which lists 104 with every flag on. The four `mcp-share-links` tools are off by default, so the site says 100.
-- **In-chat card count (13)** is the entries in `WIDGET_TEMPLATES` in its `packages/widgets/build.ts`, less the dev-only `component-gallery`.
-- **Export files** in the Features section are the real ZIP contents: `meals`, `meal_items`, `water`, `weight`, `goals`, `goal_days` and `profile`, each `.csv`.
+- **Tool count (100)**: `apps/api/tests/snapshots/tools-list.snapshot.json` in `MrF1ow/foodable` lists 104, less 4 `mcp-share-links` tools (off by default).
+- **In-chat card count (13)** is `WIDGET_TEMPLATES` in its `packages/widgets/build.ts`, less dev-only `component-gallery`.
+- **Export files** are what `export_all_data` zips (`meals`, `water`, `weight`, `goals`, …).
 - **Tool names** in the Chat section's demo conversation must be real tools.
 - **Supported clients:** any MCP client over HTTP with OAuth. The owner uses Claude and Grok.
-- **Self-host steps** mirror `README.md` and `docs/self-hosting.md` there: Bun for the web, uv and Python for the api, and Postgres.
+- **Self-host steps** mirror `README.md` and `docs/self-hosting.md` there.
 
 ## Screenshots
 
