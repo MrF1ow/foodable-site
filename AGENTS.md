@@ -22,12 +22,13 @@ There is no formatter yet. Do not add Prettier: the owner wants Bun-only tooling
 
 ## Layout
 
-- `src/app/page.tsx` puts the sections together in order: Nav, Hero, Tour, Story, Loop, Chat, Features, SelfHost, Faq, FinalCta, Footer.
-- `src/components/site/` holds one file per section, plus the hero's clickable app window `app-demo.tsx` and the small helpers `logo.tsx`, `themed-shot.tsx`, `theme-toggle.tsx`, `reveal.tsx`, `agent-prompt.tsx` and `github-icon.tsx`.
+- `src/app/page.tsx` puts the sections together in order: Nav, Hero, Tour, Story, Loop, Chat, Tools, Features, SelfHost, Faq, FinalCta, Footer.
+- `src/components/site/` holds one file per section, plus the hero's clickable app window `app-demo.tsx` and the small helpers `logo.tsx`, `theme-toggle.tsx`, `reveal.tsx`, `agent-prompt.tsx` and `github-icon.tsx`.
 - `src/components/ui/` holds vendored shadcn / Magic UI components, kept as the registry ships them and excluded from lint. Two local changes: `safari.tsx` and `iphone.tsx` add a per-instance `useId()` suffix to their SVG mask and clip ids, and `magic-card.tsx` ignores touch pointers so its glow is mouse-only (marked "Local change"). Keep both if you re-pull them (see Gotchas).
 - `src/lib/site.ts` holds the site, repo, docs and upstream URLs. Link through these constants and never hardcode the URLs.
+- `src/lib/mcp-tools.ts` holds the MCP tool inventory behind the Tools section and the Chat counts.
 - `src/app/globals.css` holds the theme tokens. Besides the shadcn ones it has the design tokens `--panel`, `--raised`, `--track`, `--line`, `--text-2`, `--text-3`, `--accent-text` and `--glass`, exposed as Tailwind colours (`bg-panel`, `bg-raised`, `bg-track`, `border-line`, `text-faint`, `text-brand-text`, `bg-glass`). `--text-2` is `text-muted-foreground`.
-- `public/shots/{app,phone,chat}/` hold the app screenshots, `public/brand/` the logo SVGs.
+- `src/components/app/` holds the app's pages as React (see "App UI in code"), `src/components/site/cards/` the in-chat cards, `public/brand/` the logo SVGs.
 
 ## Brand and design
 
@@ -43,41 +44,25 @@ There is no formatter yet. Do not add Prettier: the owner wants Bun-only tooling
 
 Every claim on the page must be true of the main repo. Check there before changing any number or feature claim:
 
-- **Tool count (100)**: `apps/api/tests/snapshots/tools-list.snapshot.json` in `MrF1ow/foodable` lists 104, less 4 `mcp-share-links` tools (off by default).
-- **In-chat card count (13)** is `WIDGET_TEMPLATES` in its `packages/widgets/build.ts`, less dev-only `component-gallery`.
+- **Tool count (100)**: `apps/api/tests/snapshots/tools-list.snapshot.json` in `MrF1ow/foodable` lists 104, less 4 `mcp-share-links` tools (off by default). On a default deploy 30 are read-only, 70 write and 27 of those are destructive (the 104 split 31/73/28, by `readOnlyHint` and `destructiveHint` in `apps/api/foodable_api`). `src/lib/mcp-tools.ts` mirrors them, so change counts there.
+- **In-chat card count (13)** is `WIDGET_TEMPLATES` in its `packages/widgets/build.ts`, less dev-only `component-gallery`. A Chat scene's tool must return its card (`widget_meta(...)` in `domains/*/tools.py`).
+- **No meal plan:** the week-plan view was retired in the main repo, so never mention planning meals.
 - **Export files** are what `export_all_data` zips (`meals`, `water`, `weight`, `goals`, …).
-- **Tool names** in the Chat section's demo conversation must be real tools.
 - **Supported clients:** any MCP client over HTTP with OAuth. The owner uses Claude and Grok.
 - **Self-host steps** mirror `README.md` and `docs/self-hosting.md` there.
 
-## Screenshots
+## App UI in code
 
-The app screenshots are 2× exports from the FigCraft design ("Foodable Design.figcraft", one page per screen). The owner's design folder has the file, the marketing mockup and the exports. They are not renders of the running app, because the main repo can't render the redesigned app pages yet. Once its new shell ships, recapture them from the real app with `bun run preview:app` (below).
+The app windows, phone screens and in-chat cards are React and CSS, not images, so both themes stay crisp and nothing goes stale as a bitmap. Never add screenshots. They are built to match real captures of `MrF1ow/foodable` (seeded "Parker Household"), which are only a design reference:
 
-- `public/shots/app/{today,kitchen,groceries,recipes,trends}-{light,dark}.webp` are desktop app pages, with the sidebar cropped off.
-- `public/shots/phone/{today,fridge,grocery,recipes,trends}-{light,dark}.webp` are full-length phone screens at 2× (780 px wide), scrolled inside the iPhone frame.
-- `public/shots/chat/{grocery,fridge,logmeal,summary}-{light,dark}.webp` are the in-chat cards.
-
-Get the path with `shot(kind, name, theme)` from `themed-shot.tsx`. Each image ships in a light and a dark version, swapped with `<Themed light={…} dark={…} />`.
-
-To recapture from the real app, run this in the main repo:
-
-```bash
-bun run preview:app   # serves fixture pages on http://localhost:4787/<page>-<light|dark>.html
-```
-
-Then capture each page with headless Chromium at device scale factor 2. Desktop pages go at the size of their frame. Phone pages go at 390×844, with iPhone safe areas: rewrite `env(safe-area-inset-top)` to `59px` and `env(safe-area-inset-bottom)` to `34px` in the served CSS (e.g. a Playwright route). Otherwise the header sits under the frame's Dynamic Island.
-
-Convert each capture to WebP before committing (PNGs are ~4× bigger and the hero shot is the page's LCP element):
-
-```bash
-magick shot.png -quality 82 -define webp:method=6 shot.webp
-```
+- `src/components/app/` has `today`, `kitchen` (fridge, groceries, usuals), `recipes` (list and detail) and `trends`, with shared pieces in `kit.tsx`. Each page uses container queries (`@container/app`): two columns from `@2xl/app` (672px), the phone layout below it. `app-demo.tsx` (hero window) and `tour.tsx` (phone, scaled into the iPhone frame with its own tab bar) render the same pages.
+- `src/components/site/cards/` has the in-chat cards, one file each, listed in `index.ts`.
+- Use only theme tokens (`bg-panel`, `border-line`, `text-protein`, …), never a hard-coded colour, so a page is right in light and dark with no per-theme code.
+- To recapture references, run `bun run preview:app` in the main repo (fixture pages at `http://localhost:4787/<page>-<light|dark>.html`) and screenshot them with headless Chromium (phone pages at 390×844).
 
 ## Gotchas (each was a real bug here)
 
-- **Duplicate SVG ids blank the device frames.** The Safari and iPhone frames mask their screens by id. With several frames on the page, and the dark twins inside `display: none`, a shared id breaks every other frame and the screenshot disappears. That is why the ids use `useId()`.
-- **Swap themed content with wrapper divs.** Use `Themed` (wrapper divs) rather than `hidden dark:block` on a component that sets its own `display` (`inline-block`). Which class wins then depends on CSS order.
+- **Duplicate SVG ids blank the device frames.** The Safari and iPhone frames mask their screens by id. With several frames on the page, a shared id breaks every other frame and the screen disappears. That is why the ids use `useId()`.
 - **Marquees inside grid items cause horizontal overflow on mobile.** A grid item's `min-width: auto` grows to the marquee's full width, and the page was once 4364px wide at 390px. Two-column section grids use `[&>*]:min-w-0`, and `<main>` has `overflow-x-clip`. After any layout change, check the page at 390px wide.
 - **Bento visuals sit at the bottom of fixed-height rows.** Rows are 310px, 310px and 132px at `lg` and up and auto below it. A visual that grows taller than its row pushes into the card's title, so check the cards at 1024px and 1280px after changing one.
 - **Never hide the hero behind JavaScript.** The hero used Magic UI's `BlurFade`, which renders at `opacity: 0` until React hydrates, and that pushed mobile LCP to ~13s. Every section now uses `Reveal` (`reveal.tsx`), one CSS entrance: it plays on first paint by default, and with `inView` it waits until scrolled to. Use it for entrances so all sections move the same way, and never put `inView` on anything in the first screen. Without JavaScript an `inView` entrance would never un-pause, so a `<noscript>` style in `layout.tsx` turns off every `Reveal` animation (`data-reveal`).

@@ -12,17 +12,12 @@ import {
 import { BorderBeam } from "@/components/ui/border-beam";
 import { cn } from "@/lib/utils";
 
-import { shot, Themed } from "./themed-shot";
+import { KitchenView } from "@/components/app/kitchen";
+import { RecipeDetailView } from "@/components/app/recipes";
+import { TodayView } from "@/components/app/today";
+import { TrendsView } from "@/components/app/trends";
 
-type Page = "today" | "kitchen" | "groceries" | "recipes" | "trends";
-
-const ALT: Record<Page, string> = {
-  today: "Foodable's Today page: calories left, macros and meals",
-  kitchen: "Foodable's Kitchen page: the fridge, freezer and pantry",
-  groceries: "Foodable's Groceries page: one list per store",
-  recipes: "Foodable's Recipes page",
-  trends: "Foodable's Trends page: streaks, averages and weight",
-};
+type Page = "today" | "kitchen" | "groceries" | "usuals" | "recipes" | "trends";
 
 const MAIN: { page: Page; label: string; Icon: LucideIcon }[] = [
   { page: "today", label: "Today", Icon: Calendar },
@@ -35,13 +30,13 @@ const BUTTON =
   "flex h-8 flex-none cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] whitespace-nowrap transition-colors hover:bg-raised/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand md:h-[34px]";
 
 /**
- * The app window in the hero. Today is in the server HTML (preloaded); the
+ * The app window in the hero. Today is in the server HTML; the
  * sidebar swaps the page, and the URL text, on the client.
  */
 export function AppDemo() {
   const [page, setPage] = useState<Page>("today");
   const viewRef = useRef<HTMLDivElement>(null);
-  const kitchenOpen = page === "kitchen" || page === "groceries";
+  const kitchenOpen = page === "kitchen" || page === "groceries" || page === "usuals";
 
   // Every click starts the page at the top, even a click on the page already
   // shown (Fridge while on Kitchen), as the mockup does.
@@ -68,7 +63,7 @@ export function AppDemo() {
           <span className="truncate">
             localhost:3000/
             <b className="font-normal text-muted-foreground">
-              {page === "groceries" ? "kitchen/groceries" : page}
+              {page === "groceries" || page === "usuals" ? `kitchen/${page}` : page}
             </b>
           </span>
         </span>
@@ -85,13 +80,13 @@ export function AppDemo() {
         <aside className="flex min-w-0 flex-row gap-0.5 overflow-x-auto border-b border-line p-2 text-[13px] text-muted-foreground [scrollbar-width:none] md:flex-col md:overflow-visible md:border-r md:border-b-0 md:px-2.5 md:py-3.5 [&::-webkit-scrollbar]:hidden">
           <div className="hidden items-center gap-[9px] px-2 pt-1.5 pb-3.5 md:flex">
             <span className="grid size-7 flex-none place-items-center rounded-full bg-raised text-[11px] font-semibold text-foreground">
-              F
+              P
             </span>
             <div>
               <b className="block text-[12.5px] leading-tight font-semibold text-foreground">
-                The Flow household
+                Parker Household
               </b>
-              <small className="text-[11px] text-faint">3 members</small>
+              <small className="text-[11px] text-faint">2 members</small>
             </div>
           </div>
 
@@ -116,7 +111,7 @@ export function AppDemo() {
                   <div
                     className={cn(
                       "grid gap-0.5 overflow-hidden pl-[26px] transition-[max-height] duration-300 max-md:contents",
-                      kitchenOpen ? "max-h-20" : "max-h-0 md:invisible",
+                      kitchenOpen ? "max-h-24" : "max-h-0 md:invisible",
                     )}
                   >
                     <button
@@ -143,6 +138,19 @@ export function AppDemo() {
                       )}
                     >
                       Groceries
+                      <span className="text-faint"> · 12</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={page === "usuals"}
+                      onClick={() => go("usuals")}
+                      className={cn(
+                        BUTTON,
+                        "md:h-7 md:text-[12.5px] max-md:hidden",
+                        page === "usuals" && "text-foreground",
+                      )}
+                    >
+                      Usuals
                     </button>
                   </div>
                 )}
@@ -153,11 +161,11 @@ export function AppDemo() {
           <div className="hidden flex-1 md:block" />
           <div className="mt-1.5 hidden items-center gap-[9px] border-t border-line px-2 pt-2.5 pb-1 md:flex">
             <span className="grid size-7 flex-none place-items-center rounded-full bg-raised text-[11px] font-semibold text-foreground">
-              EF
+              M
             </span>
             <div>
               <b className="block text-[12.5px] leading-tight font-semibold text-foreground">
-                Ethan Flow
+                Maya
               </b>
               <small className="text-[11px] text-faint">Owner</small>
             </div>
@@ -172,22 +180,12 @@ export function AppDemo() {
             key={page}
             className="motion-safe:animate-in motion-safe:duration-[350ms] motion-safe:fade-in motion-safe:slide-in-from-bottom-[6px]"
           >
-            <Themed
-              light={
-                <img
-                  src={shot("app", page, "light")}
-                  alt={ALT[page]}
-                  className="block w-[760px] max-w-none md:w-full"
-                />
-              }
-              dark={
-                <img
-                  src={shot("app", page, "dark")}
-                  alt={ALT[page]}
-                  className="block w-[760px] max-w-none md:w-full"
-                />
-              }
-            />
+            {page === "today" && <TodayView />}
+            {page === "kitchen" && <KitchenView tab="fridge" />}
+            {page === "groceries" && <KitchenView tab="groceries" />}
+            {page === "usuals" && <KitchenView tab="usuals" />}
+            {page === "recipes" && <RecipeDetailView />}
+            {page === "trends" && <TrendsView />}
           </div>
         </div>
       </div>

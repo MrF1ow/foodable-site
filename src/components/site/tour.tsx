@@ -10,16 +10,19 @@ import {
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
+import { KitchenView } from "@/components/app/kitchen";
+import { RecipeDetailView, RecipesView } from "@/components/app/recipes";
+import { TodayView } from "@/components/app/today";
+import { TrendsView } from "@/components/app/trends";
 import { Iphone } from "@/components/ui/iphone";
 import { cn } from "@/lib/utils";
 
 import { Reveal } from "./reveal";
-import { shot, Themed } from "./themed-shot";
 
 type Tab = "today" | "kitchen" | "recipes" | "trends";
-type Screen = "today" | "fridge" | "grocery" | "recipes" | "trends";
+type Screen = "today" | "fridge" | "grocery" | "usuals" | "recipes" | "recipe" | "trends";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "today", label: "Today" },
@@ -35,9 +38,7 @@ const DEFAULT_SCREEN: Record<Tab, Screen> = {
   trends: "trends",
 };
 
-const SCREENS: Screen[] = ["today", "fridge", "grocery", "recipes", "trends"];
-
-type Row = { label: string; text: string; screen?: "fridge" | "grocery" };
+type Row = { label: string; text: string; screen?: Screen };
 
 const COPY: Record<Tab, { title: string; rows: Row[] }> = {
   today: {
@@ -54,6 +55,10 @@ const COPY: Record<Tab, { title: string; rows: Row[] }> = {
       {
         label: "The rest",
         text: "Water, fiber, sugar, caffeine and alcohol if you track them.",
+      },
+      {
+        label: "Catch up",
+        text: "Log a few days at once if you fell behind.",
       },
     ],
   },
@@ -73,6 +78,7 @@ const COPY: Record<Tab, { title: string; rows: Row[] }> = {
       {
         label: "Usuals",
         text: "The things you always buy, restocked on schedule.",
+        screen: "usuals",
       },
     ],
   },
@@ -86,7 +92,13 @@ const COPY: Record<Tab, { title: string; rows: Row[] }> = {
       },
       {
         label: "Cook",
-        text: "Ingredients come out of stock, a serving gets logged.",
+        text: "Ingredients come out of stock and a portion is logged for each person who ate.",
+        screen: "recipe",
+      },
+      {
+        label: "Your version",
+        text: "Swap an ingredient or change a portion, just for you.",
+        screen: "recipe",
       },
     ],
   },
@@ -100,12 +112,32 @@ const COPY: Record<Tab, { title: string; rows: Row[] }> = {
   },
 };
 
-const TAB_BAR: { tab: Tab; label: string; Icon: LucideIcon }[] = [
+const BAR: { tab: Tab | "search"; label: string; Icon: LucideIcon }[] = [
   { tab: "today", label: "Today", Icon: Calendar },
   { tab: "kitchen", label: "Kitchen", Icon: Refrigerator },
+  { tab: "search", label: "Search", Icon: Search },
   { tab: "recipes", label: "Recipes", Icon: BookOpen },
   { tab: "trends", label: "Trends", Icon: TrendingUp },
 ];
+
+function PhoneScreen({ screen }: { screen: Screen }) {
+  switch (screen) {
+    case "today":
+      return <TodayView />;
+    case "fridge":
+      return <KitchenView tab="fridge" />;
+    case "grocery":
+      return <KitchenView tab="groceries" />;
+    case "usuals":
+      return <KitchenView tab="usuals" />;
+    case "recipes":
+      return <RecipesView />;
+    case "recipe":
+      return <RecipeDetailView />;
+    case "trends":
+      return <TrendsView />;
+  }
+}
 
 // A 1px transparent GIF. It makes the Iphone frame punch its screen out of the
 // bezel (it only does that when it has media), so the live screen below shows.
@@ -128,11 +160,9 @@ export function Tour() {
     tab: "today",
     screen: "today",
   });
-  const scroller = useRef<HTMLDivElement>(null);
 
   function show(nextTab: Tab, nextScreen?: Screen) {
     setState({ tab: nextTab, screen: nextScreen ?? DEFAULT_SCREEN[nextTab] });
-    scroller.current?.scrollTo({ top: 0 });
   }
 
   const copy = COPY[tab];
@@ -214,7 +244,7 @@ export function Tour() {
                         <button
                           type="button"
                           aria-pressed={screen === row.screen}
-                          onClick={() => show("kitchen", row.screen)}
+                          onClick={() => show(tab, row.screen)}
                           className="-mx-2.5 flex w-[calc(100%+20px)] cursor-pointer items-baseline gap-3 rounded-[10px] px-2.5 py-3 text-left text-muted-foreground transition-colors hover:bg-raised"
                         >
                           {body}
@@ -242,69 +272,53 @@ export function Tour() {
                   className="absolute z-0 overflow-hidden bg-background"
                   style={SCREEN_BOX}
                 >
-                  <div
-                    ref={scroller}
-                    className="absolute inset-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                  >
-                    {SCREENS.map((name) => (
-                      <div
-                        key={name}
-                        hidden={name !== screen}
-                        className="motion-safe:animate-in fade-in slide-in-from-top-1.5 fill-mode-both duration-300"
-                      >
-                        <Themed
-                          light={
-                            <img
-                              src={shot("phone", name, "light")}
-                              alt={`The ${name} screen of the Foodable app`}
-                              loading="lazy"
-                              className="block h-auto w-full"
-                            />
-                          }
-                          dark={
-                            <img
-                              src={shot("phone", name, "dark")}
-                              alt={`The ${name} screen of the Foodable app`}
-                              loading="lazy"
-                              className="block h-auto w-full"
-                            />
-                          }
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  <div
-                    role="group"
-                    aria-label="App tabs"
-                    className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-line bg-glass p-1 shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] backdrop-blur-lg"
-                  >
-                    {TAB_BAR.slice(0, 2).map((b) => (
-                      <TabButton
-                        key={b.tab}
-                        {...b}
-                        active={tab === b.tab}
-                        onSelect={() => show(b.tab)}
-                      />
-                    ))}
-                    <span
-                      aria-hidden="true"
-                      className="grid h-[30px] w-[46px] place-items-center rounded-full bg-brand text-on-brand"
+                  <div className="relative h-[843.5px] w-[389.5px] origin-top-left scale-[0.577] md:scale-[0.693]">
+                    <div
+                      key={screen}
+                      className="h-full overflow-hidden pt-[54px] motion-safe:animate-in fade-in fill-mode-both duration-300"
                     >
-                      <Search className="size-4" />
-                    </span>
-                    {TAB_BAR.slice(2).map((b) => (
-                      <TabButton
-                        key={b.tab}
-                        {...b}
-                        active={tab === b.tab}
-                        onSelect={() => show(b.tab)}
-                      />
-                    ))}
+                      <PhoneScreen screen={screen} />
+                    </div>
+                    {screen !== "recipe" && (
+                      <>
+                        <div
+                          aria-hidden
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-[130px] bg-gradient-to-t from-background via-background/80 to-transparent"
+                        />
+                        <div
+                          role="group"
+                          aria-label="App tabs"
+                          className="absolute inset-x-[56px] bottom-[34px] flex h-[58px] items-center justify-between rounded-full border border-line bg-glass px-3.5 shadow-[0_8px_30px_-12px_rgb(0_0_0/.25)] backdrop-blur-xl"
+                        >
+                          {BAR.map(({ tab: t, label, Icon }) =>
+                            t === "search" ? (
+                              <span
+                                key={t}
+                                aria-hidden
+                                className="grid size-[50px] place-items-center rounded-full bg-brand text-on-brand"
+                              >
+                                <Icon className="size-[22px]" />
+                              </span>
+                            ) : (
+                              <button
+                                key={t}
+                                type="button"
+                                aria-label={label}
+                                aria-pressed={tab === t}
+                                onClick={() => show(t)}
+                                className="relative grid size-11 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-brand"
+                              >
+                                <Icon className="size-[22px]" aria-hidden />
+                                {tab === t && (
+                                  <i className="absolute bottom-0.5 size-1 rounded-full bg-brand" />
+                                )}
+                              </button>
+                            ),
+                          )}
+                        </div>
+                      </>
+                    )}
                   </div>
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-[7px] left-1/2 h-[3px] w-[90px] -translate-x-1/2 rounded-[3px] bg-foreground opacity-90"
-                  />
                 </div>
                 <Iphone src={BLANK} className="pointer-events-none" />
               </div>
@@ -318,38 +332,5 @@ export function Tour() {
         </Reveal>
       </div>
     </section>
-  );
-}
-
-function TabButton({
-  label,
-  Icon,
-  active,
-  onSelect,
-}: {
-  label: string;
-  Icon: LucideIcon;
-  active: boolean;
-  onSelect: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={active}
-      onClick={onSelect}
-      className={cn(
-        "relative grid h-[30px] w-9 cursor-pointer place-items-center rounded-full transition-colors",
-        active ? "text-foreground" : "text-faint",
-      )}
-    >
-      <Icon aria-hidden="true" className="size-4" />
-      {active ? (
-        <span
-          aria-hidden="true"
-          className="absolute -bottom-px size-[3px] rounded-full bg-brand"
-        />
-      ) : null}
-    </button>
   );
 }
