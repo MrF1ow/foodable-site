@@ -26,7 +26,7 @@ There is no formatter yet. Do not add Prettier: the owner wants Bun-only tooling
 - `src/components/site/` holds one file per section, plus the hero's clickable app window `app-demo.tsx` and the small helpers `logo.tsx`, `themed-shot.tsx`, `theme-toggle.tsx`, `reveal.tsx`, `agent-prompt.tsx` and `github-icon.tsx`.
 - `src/components/ui/` holds vendored shadcn / Magic UI components, kept as the registry ships them and excluded from lint. Two local changes: `safari.tsx` and `iphone.tsx` add a per-instance `useId()` suffix to their SVG mask and clip ids, and `magic-card.tsx` ignores touch pointers so its glow is mouse-only (marked "Local change"). Keep both if you re-pull them (see Gotchas).
 - `src/lib/site.ts` holds the site, repo, docs and upstream URLs. Link through these constants and never hardcode the URLs.
-- `src/lib/mcp-tools.ts` holds the MCP tool inventory (names, groups, read-only, destructive, card and flag markers). The Tools section and the tool and card counts in Chat read their numbers from it, so change a count there, not in the copy.
+- `src/lib/mcp-tools.ts` holds the MCP tool inventory behind the Tools section and the Chat counts.
 - `src/app/globals.css` holds the theme tokens. Besides the shadcn ones it has the design tokens `--panel`, `--raised`, `--track`, `--line`, `--text-2`, `--text-3`, `--accent-text` and `--glass`, exposed as Tailwind colours (`bg-panel`, `bg-raised`, `bg-track`, `border-line`, `text-faint`, `text-brand-text`, `bg-glass`). `--text-2` is `text-muted-foreground`.
 - `public/shots/{app,phone,chat}/` hold the app screenshots, `public/brand/` the logo SVGs.
 
@@ -44,38 +44,22 @@ There is no formatter yet. Do not add Prettier: the owner wants Bun-only tooling
 
 Every claim on the page must be true of the main repo. Check there before changing any number or feature claim:
 
-- **Tool count (100)**: `apps/api/tests/snapshots/tools-list.snapshot.json` in `MrF1ow/foodable` lists 104, less 4 `mcp-share-links` tools (off by default). On a default deploy 30 are read-only and 70 write, and 27 of those are marked destructive. The 104 split 31 / 73 / 28 (count the `readOnlyHint` and `destructiveHint` annotations in `apps/api/foodable_api`). `src/lib/mcp-tools.ts` mirrors this; re-pull it with the main repo's live `tools/list`.
-- **Tool to card pairs** in the Chat scenes follow each tool's `widget_meta(...)` in `apps/api/foodable_api/domains/*/tools.py` (for example `list_usuals` returns `restock-nudge`).
-- **No meal plan.** The week-plan view was retired in the main repo, so nothing here may mention planning meals.
-- **In-chat card count (13)** is `WIDGET_TEMPLATES` in its `packages/widgets/build.ts`, less dev-only `component-gallery`.
+- **Tool count (100)**: `apps/api/tests/snapshots/tools-list.snapshot.json` in `MrF1ow/foodable` lists 104, less 4 `mcp-share-links` tools (off by default). On a default deploy 30 are read-only, 70 write and 27 of those are destructive (the 104 split 31/73/28, by `readOnlyHint` and `destructiveHint` in `apps/api/foodable_api`). `src/lib/mcp-tools.ts` mirrors them, so change counts there.
+- **In-chat card count (13)** is `WIDGET_TEMPLATES` in its `packages/widgets/build.ts`, less dev-only `component-gallery`. A Chat scene's tool must return its card (`widget_meta(...)` in `domains/*/tools.py`).
+- **No meal plan:** the week-plan view was retired in the main repo, so never mention planning meals.
 - **Export files** are what `export_all_data` zips (`meals`, `water`, `weight`, `goals`, …).
-- **Tool names** in the Chat section's demo conversation must be real tools.
 - **Supported clients:** any MCP client over HTTP with OAuth. The owner uses Claude and Grok.
 - **Self-host steps** mirror `README.md` and `docs/self-hosting.md` there.
 
 ## Screenshots
 
-The app screenshots are captures of the real app (`MrF1ow/foodable` main `606017b1`, the seeded "Parker Household"): desktop at 1440×1000 @2x and phone at 390×844 @3x, in light and dark. Process them before committing: desktop pages lose the sidebar (the hero window draws its own) and any blank tail, phone screens are resized to 780 px wide, and chat cards are cropped to the card (the harness frame and footer text go) with transparent rounded corners.
+Real captures of `MrF1ow/foodable` main `606017b1` (seeded "Parker Household"): desktop 1440×1000 @2x, phone 390×844 @3x, light and dark. Save as WebP (quality 82):
 
-- `public/shots/app/{today,kitchen,groceries,recipes,trends}-{light,dark}.webp` are desktop app pages, with the sidebar cropped off. `recipes` is a recipe's detail page.
-- `public/shots/phone/{today,fridge,grocery,recipes,trends}-{light,dark}.webp` are single-screen phone captures at 2× (780 px wide), with the app's own tab bar baked in. The Tour lays invisible buttons over that bar. `recipes` is a recipe's detail page, which swaps the bar for Log and Cook, so it has no buttons.
-- `public/shots/chat/{grocery-list,use-soon,meal-logged,nutrition-summary,restock-nudge,trends}-{light,dark}.webp` are in-chat cards. Seven more exist in the app (`attention`, `fridge`, `goal-progress`, `import-meals`, `product-score`, `recipe-card`, `weight-trends`); crop them the same way to use them.
+- `public/shots/app/{today,kitchen,groceries,recipes,trends}-{light,dark}.webp` are desktop pages with the sidebar (first 496 px at 2×) and blank tail cropped off. `recipes` is a recipe's detail page.
+- `public/shots/phone/{today,fridge,grocery,recipes,trends}-{light,dark}.webp` are single screens resized to 780 px wide, with the app's tab bar baked in. The Tour lays invisible buttons over it (none on `recipes`, whose bar is Log and Cook).
+- `public/shots/chat/{grocery-list,use-soon,meal-logged,nutrition-summary,restock-nudge,trends}-{light,dark}.webp` are in-chat cards, cropped to the card with transparent rounded corners (drop the harness frame and footer).
 
-Get the path with `shot(kind, name, theme)` from `themed-shot.tsx`. Each image ships in a light and a dark version, swapped with `<Themed light={…} dark={…} />`. `phone/grocery` and `phone/trends` have no dark capture yet, so `LIGHT_ONLY` in `themed-shot.tsx` shows the light one in dark mode. Add the `-dark.webp` and delete its entry.
-
-To recapture from the real app, run this in the main repo:
-
-```bash
-bun run preview:app   # serves fixture pages on http://localhost:4787/<page>-<light|dark>.html
-```
-
-Then capture each page with headless Chromium at device scale factor 2. Desktop pages go at the size of their frame (1440×1000); the sidebar is the first 496 px of the 2× capture. Phone pages go at 390×844, with iPhone safe areas: rewrite `env(safe-area-inset-top)` to `59px` and `env(safe-area-inset-bottom)` to `34px` in the served CSS (e.g. a Playwright route). Otherwise the header sits under the frame's Dynamic Island.
-
-Convert each capture to WebP before committing (PNGs are ~4× bigger and the hero shot is the page's LCP element):
-
-```bash
-magick shot.png -quality 82 -define webp:method=6 shot.webp
-```
+Get the path with `shot(kind, name, theme)` from `themed-shot.tsx`, and swap themes with `<Themed light={…} dark={…} />`. `phone/grocery` and `phone/trends` have no dark capture yet: `LIGHT_ONLY` there falls back to light. Add the `-dark.webp` and delete its entry.
 
 ## Gotchas (each was a real bug here)
 
