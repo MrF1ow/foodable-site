@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { AuroraText } from "@/components/ui/aurora-text";
 import { DotPattern } from "@/components/ui/dot-pattern";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
-import { DOCS_URL, REPO_URL, UPSTREAM_URL } from "@/lib/site";
+import { DOCS_URL, REPO_URL } from "@/lib/site";
 
 import { GithubIcon } from "./github-icon";
 import { Logo } from "./logo";
@@ -16,7 +16,6 @@ const LINKS = [
   { href: DOCS_URL, label: "Self-hosting guide" },
   { href: "#how", label: "How it works" },
   { href: "#faq", label: "FAQ" },
-  { href: UPSTREAM_URL, label: "Forked from nutrition-mcp" },
   { href: `${REPO_URL}/blob/main/LICENSE`, label: "MIT License" },
 ];
 
@@ -36,7 +35,7 @@ export function FinalCta() {
         </h2>
         <p className="mt-3.5 text-muted-foreground">
           Free, open source and yours to host. This is version one, and
-          there&apos;s a lot more on the way.
+          there's a lot more on the way.
         </p>
         <div className="mt-7 flex flex-wrap justify-center gap-2.5">
           <a href="#self-host" className="rounded-full">
