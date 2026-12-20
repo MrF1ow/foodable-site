@@ -7,12 +7,13 @@ import { NumberTicker } from "@/components/ui/number-ticker";
 import { MCP_STATS } from "@/lib/mcp-tools";
 import { cn } from "@/lib/utils";
 
+import { CARDS } from "./cards";
 import { Reveal } from "./reveal";
-import { shot, Themed } from "./themed-shot";
 
-// `tool` is the real MCP tool that returns the card, and `card` is a file in
-// public/shots/chat/. Each pair is checked against MrF1ow/foodable: the tool is
-// in tools-list.snapshot.json and its widget_meta names that card.
+// `tool` is the real MCP tool that returns the card, and `card` is a key in
+// CARDS (src/components/site/cards). Each pair is checked against
+// MrF1ow/foodable: the tool is in tools-list.snapshot.json and its widget_meta
+// names that card.
 const SCENES = [
   {
     prompt: "What's on the Costco list?",
@@ -211,7 +212,7 @@ export function Chat() {
             </span>
           </div>
 
-          <div className="relative h-[360px] md:h-[430px]">
+          <div className="relative h-[500px] md:h-[540px]">
             {SCENES.map((s, k) => {
               const on = k === index;
               return (
@@ -268,10 +269,7 @@ export function Chat() {
                         "motion-safe:group-data-[play=true]/sc:[animation:fc-rise_0.5s_cubic-bezier(0.3,0.7,0.2,1)_1.4s_both]",
                       )}
                     >
-                      <Themed
-                        light={<Card name={s.card} theme="light" alt={s.alt} />}
-                        dark={<Card name={s.card} theme="dark" alt={s.alt} />}
-                      />
+                      <Card name={s.card} />
                     </div>
                   </div>
                 </div>
@@ -326,22 +324,8 @@ export function Chat() {
   );
 }
 
-function Card({
-  name,
-  theme,
-  alt,
-}: {
-  name: string;
-  theme: "light" | "dark";
-  alt: string;
-}) {
-  return (
-    <img
-      src={shot("chat", name, theme)}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      className="h-auto w-full"
-    />
-  );
+function Card({ name }: { name: string }) {
+  const Comp = CARDS[name];
+  if (!Comp) return null;
+  return <Comp />;
 }
