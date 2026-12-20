@@ -4,41 +4,57 @@ import { ArrowUp, Check } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { NumberTicker } from "@/components/ui/number-ticker";
+import { MCP_STATS } from "@/lib/mcp-tools";
 import { cn } from "@/lib/utils";
 
 import { Reveal } from "./reveal";
 import { shot, Themed } from "./themed-shot";
 
-// Tool names are real tools in MrF1ow/foodable
-// (apps/api/tests/snapshots/tools-list.snapshot.json) and `card` is a file in public/shots/chat/.
+// `tool` is the real MCP tool that returns the card, and `card` is a file in
+// public/shots/chat/. Each pair is checked against MrF1ow/foodable: the tool is
+// in tools-list.snapshot.json and its widget_meta names that card.
 const SCENES = [
   {
-    prompt: "We're out of milk, add it to the Costco list.",
-    tool: "add_grocery_line",
-    card: "grocery",
-    label: "Add milk to Costco",
-    alt: "A Foodable grocery card showing milk added to the Costco list",
+    prompt: "What's on the Costco list?",
+    tool: "list_grocery_lines",
+    card: "grocery-list",
+    label: "Costco list",
+    alt: "A Foodable grocery card showing the Costco list sorted by aisle",
   },
   {
-    prompt: "What's in the fridge that I should use?",
-    tool: "get_fridge",
-    card: "fridge",
-    label: "What should I use?",
-    alt: "A Foodable fridge card listing what to use first",
+    prompt: "What should I use up first?",
+    tool: "list_expiring",
+    card: "use-soon",
+    label: "Use it up",
+    alt: "A Foodable card listing what in the fridge to use soon and a recipe that uses three of them",
   },
   {
-    prompt: "I had the chicken rice bowl for lunch.",
+    prompt: "I had the grilled chicken salad for lunch.",
     tool: "log_meal",
-    card: "logmeal",
+    card: "meal-logged",
     label: "Log my lunch",
-    alt: "A Foodable card confirming the chicken rice bowl was logged",
+    alt: "A Foodable card confirming the grilled chicken salad was logged, with calories and macros left",
   },
   {
-    prompt: "How am I doing today?",
+    prompt: "How did this week go?",
     tool: "get_nutrition_summary",
-    card: "summary",
+    card: "nutrition-summary",
     label: "How am I doing?",
-    alt: "A Foodable card summarising today's nutrition",
+    alt: "A Foodable card summarising the week's calories and macros",
+  },
+  {
+    prompt: "Anything we need to restock?",
+    tool: "list_usuals",
+    card: "restock-nudge",
+    label: "Restock",
+    alt: "A Foodable card suggesting usual items to restock, with a button to add them to the Costco list",
+  },
+  {
+    prompt: "Show me my last 30 days.",
+    tool: "get_trends",
+    card: "trends",
+    label: "Trends",
+    alt: "A Foodable card showing 30 days of macro gauges, averages and the logging streak",
   },
 ] as const;
 
@@ -152,7 +168,7 @@ export function Chat() {
       className="relative border-t border-line py-16 md:py-24"
     >
       <style dangerouslySetInnerHTML={{ __html: KEYFRAMES }} />
-      <div className="mx-auto grid max-w-6xl items-center gap-7 px-4 sm:px-5 lg:grid-cols-[1fr_470px] lg:gap-[72px] [&>*]:min-w-0">
+      <div className="mx-auto grid max-w-6xl items-center gap-7 px-4 sm:px-5 lg:grid-cols-[1fr_520px] lg:gap-[72px] [&>*]:min-w-0">
         <Reveal inView>
           <span className="text-[11px] font-medium tracking-[0.12em] text-faint uppercase">
             In your assistant
@@ -166,8 +182,8 @@ export function Chat() {
             Foodable&apos;s own cards, light or dark to match your chat.
           </p>
           <div className="mt-7 flex gap-7">
-            <Fact value={100} label="tools" count={hydrated && !reduced} />
-            <Fact value={13} label="in-chat cards" count={hydrated && !reduced} />
+            <Fact value={MCP_STATS.on} label="tools" count={hydrated && !reduced} />
+            <Fact value={MCP_STATS.cards} label="in-chat cards" count={hydrated && !reduced} />
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
             {["Claude", "Grok", "Any MCP client"].map((c) => (
@@ -195,7 +211,7 @@ export function Chat() {
             </span>
           </div>
 
-          <div className="relative h-[440px] md:h-[452px]">
+          <div className="relative h-[360px] md:h-[430px]">
             {SCENES.map((s, k) => {
               const on = k === index;
               return (
@@ -248,7 +264,7 @@ export function Chat() {
                     </div>
                     <div
                       className={cn(
-                        "mt-0.5 w-full max-w-[320px] md:w-[340px] md:max-w-none",
+                        "mt-0.5 w-full max-w-[470px]",
                         "motion-safe:group-data-[play=true]/sc:[animation:fc-rise_0.5s_cubic-bezier(0.3,0.7,0.2,1)_1.4s_both]",
                       )}
                     >
@@ -325,7 +341,7 @@ function Card({
       alt={alt}
       loading="lazy"
       decoding="async"
-      className="h-auto w-full rounded-[18px] border border-line"
+      className="h-auto w-full"
     />
   );
 }

@@ -20,7 +20,7 @@ const ALT: Record<Page, string> = {
   today: "Foodable's Today page: calories left, macros and meals",
   kitchen: "Foodable's Kitchen page: the fridge, freezer and pantry",
   groceries: "Foodable's Groceries page: one list per store",
-  recipes: "Foodable's Recipes page",
+  recipes: "Foodable's Recipes page: a recipe with its macros, ingredients and steps",
   trends: "Foodable's Trends page: streaks, averages and weight",
 };
 
@@ -85,13 +85,13 @@ export function AppDemo() {
         <aside className="flex min-w-0 flex-row gap-0.5 overflow-x-auto border-b border-line p-2 text-[13px] text-muted-foreground [scrollbar-width:none] md:flex-col md:overflow-visible md:border-r md:border-b-0 md:px-2.5 md:py-3.5 [&::-webkit-scrollbar]:hidden">
           <div className="hidden items-center gap-[9px] px-2 pt-1.5 pb-3.5 md:flex">
             <span className="grid size-7 flex-none place-items-center rounded-full bg-raised text-[11px] font-semibold text-foreground">
-              F
+              P
             </span>
             <div>
               <b className="block text-[12.5px] leading-tight font-semibold text-foreground">
-                The Flow household
+                Parker Household
               </b>
-              <small className="text-[11px] text-faint">3 members</small>
+              <small className="text-[11px] text-faint">2 members</small>
             </div>
           </div>
 
@@ -143,6 +143,7 @@ export function AppDemo() {
                       )}
                     >
                       Groceries
+                      <span className="text-faint"> · 12</span>
                     </button>
                   </div>
                 )}
@@ -153,11 +154,11 @@ export function AppDemo() {
           <div className="hidden flex-1 md:block" />
           <div className="mt-1.5 hidden items-center gap-[9px] border-t border-line px-2 pt-2.5 pb-1 md:flex">
             <span className="grid size-7 flex-none place-items-center rounded-full bg-raised text-[11px] font-semibold text-foreground">
-              EF
+              M
             </span>
             <div>
               <b className="block text-[12.5px] leading-tight font-semibold text-foreground">
-                Ethan Flow
+                Maya
               </b>
               <small className="text-[11px] text-faint">Owner</small>
             </div>

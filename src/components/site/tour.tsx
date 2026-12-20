@@ -1,16 +1,10 @@
 "use client";
 
 import {
-  BookOpen,
-  Calendar,
   ChevronRight,
-  Refrigerator,
-  Search,
   Smartphone,
-  TrendingUp,
-  type LucideIcon,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { Iphone } from "@/components/ui/iphone";
 import { cn } from "@/lib/utils";
@@ -55,6 +49,10 @@ const COPY: Record<Tab, { title: string; rows: Row[] }> = {
         label: "The rest",
         text: "Water, fiber, sugar, caffeine and alcohol if you track them.",
       },
+      {
+        label: "Catch up",
+        text: "Log a few days at once if you fell behind.",
+      },
     ],
   },
   kitchen: {
@@ -86,7 +84,11 @@ const COPY: Record<Tab, { title: string; rows: Row[] }> = {
       },
       {
         label: "Cook",
-        text: "Ingredients come out of stock, a serving gets logged.",
+        text: "Ingredients come out of stock and a portion is logged for each person who ate.",
+      },
+      {
+        label: "Your version",
+        text: "Swap an ingredient or change a portion, just for you.",
       },
     ],
   },
@@ -100,11 +102,15 @@ const COPY: Record<Tab, { title: string; rows: Row[] }> = {
   },
 };
 
-const TAB_BAR: { tab: Tab; label: string; Icon: LucideIcon }[] = [
-  { tab: "today", label: "Today", Icon: Calendar },
-  { tab: "kitchen", label: "Kitchen", Icon: Refrigerator },
-  { tab: "recipes", label: "Recipes", Icon: BookOpen },
-  { tab: "trends", label: "Trends", Icon: TrendingUp },
+// The phone screens carry the app's own tab bar. These invisible buttons sit
+// over its four tabs (x is the centre, as a percentage of the screen's
+// width) so tapping one works like the real thing. The recipe screen swaps the
+// bar for Log and Cook buttons, so it gets none.
+const TAB_SPOTS: { tab: Tab; label: string; x: number }[] = [
+  { tab: "today", label: "Today", x: 22.2 },
+  { tab: "kitchen", label: "Kitchen", x: 35.4 },
+  { tab: "recipes", label: "Recipes", x: 64.1 },
+  { tab: "trends", label: "Trends", x: 77.4 },
 ];
 
 // A 1px transparent GIF. It makes the Iphone frame punch its screen out of the
@@ -128,11 +134,9 @@ export function Tour() {
     tab: "today",
     screen: "today",
   });
-  const scroller = useRef<HTMLDivElement>(null);
 
   function show(nextTab: Tab, nextScreen?: Screen) {
     setState({ tab: nextTab, screen: nextScreen ?? DEFAULT_SCREEN[nextTab] });
-    scroller.current?.scrollTo({ top: 0 });
   }
 
   const copy = COPY[tab];
@@ -242,69 +246,47 @@ export function Tour() {
                   className="absolute z-0 overflow-hidden bg-background"
                   style={SCREEN_BOX}
                 >
-                  <div
-                    ref={scroller}
-                    className="absolute inset-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                  >
-                    {SCREENS.map((name) => (
-                      <div
-                        key={name}
-                        hidden={name !== screen}
-                        className="motion-safe:animate-in fade-in slide-in-from-top-1.5 fill-mode-both duration-300"
-                      >
-                        <Themed
-                          light={
-                            <img
-                              src={shot("phone", name, "light")}
-                              alt={`The ${name} screen of the Foodable app`}
-                              loading="lazy"
-                              className="block h-auto w-full"
-                            />
-                          }
-                          dark={
-                            <img
-                              src={shot("phone", name, "dark")}
-                              alt={`The ${name} screen of the Foodable app`}
-                              loading="lazy"
-                              className="block h-auto w-full"
-                            />
-                          }
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  <div
-                    role="group"
-                    aria-label="App tabs"
-                    className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-line bg-glass p-1 shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] backdrop-blur-lg"
-                  >
-                    {TAB_BAR.slice(0, 2).map((b) => (
-                      <TabButton
-                        key={b.tab}
-                        {...b}
-                        active={tab === b.tab}
-                        onSelect={() => show(b.tab)}
-                      />
-                    ))}
-                    <span
-                      aria-hidden="true"
-                      className="grid h-[30px] w-[46px] place-items-center rounded-full bg-brand text-on-brand"
+                  {SCREENS.map((name) => (
+                    <div
+                      key={name}
+                      hidden={name !== screen}
+                      className="motion-safe:animate-in fade-in fill-mode-both duration-300"
                     >
-                      <Search className="size-4" />
-                    </span>
-                    {TAB_BAR.slice(2).map((b) => (
-                      <TabButton
-                        key={b.tab}
-                        {...b}
-                        active={tab === b.tab}
-                        onSelect={() => show(b.tab)}
+                      <Themed
+                        light={
+                          <img
+                            src={shot("phone", name, "light")}
+                            alt={`The ${name} screen of the Foodable app`}
+                            loading="lazy"
+                            className="block h-auto w-full"
+                          />
+                        }
+                        dark={
+                          <img
+                            src={shot("phone", name, "dark")}
+                            alt={`The ${name} screen of the Foodable app`}
+                            loading="lazy"
+                            className="block h-auto w-full"
+                          />
+                        }
                       />
-                    ))}
-                  </div>
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-[7px] left-1/2 h-[3px] w-[90px] -translate-x-1/2 rounded-[3px] bg-foreground opacity-90"
-                  />
+                    </div>
+                  ))}
+                  {screen !== "recipes" && (
+                    <div role="group" aria-label="App tabs">
+                      {TAB_SPOTS.map((t) => (
+                        <button
+                          key={t.tab}
+                          type="button"
+                          aria-label={t.label}
+                          aria-pressed={tab === t.tab}
+                          onClick={() => show(t.tab)}
+                          style={{ left: `${t.x}%` }}
+                          className="absolute top-[91%] h-[6%] w-[14%] -translate-x-1/2 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-brand"
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <Iphone src={BLANK} className="pointer-events-none" />
               </div>
@@ -318,38 +300,5 @@ export function Tour() {
         </Reveal>
       </div>
     </section>
-  );
-}
-
-function TabButton({
-  label,
-  Icon,
-  active,
-  onSelect,
-}: {
-  label: string;
-  Icon: LucideIcon;
-  active: boolean;
-  onSelect: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={active}
-      onClick={onSelect}
-      className={cn(
-        "relative grid h-[30px] w-9 cursor-pointer place-items-center rounded-full transition-colors",
-        active ? "text-foreground" : "text-faint",
-      )}
-    >
-      <Icon aria-hidden="true" className="size-4" />
-      {active ? (
-        <span
-          aria-hidden="true"
-          className="absolute -bottom-px size-[3px] rounded-full bg-brand"
-        />
-      ) : null}
-    </button>
   );
 }

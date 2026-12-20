@@ -12,6 +12,7 @@ import { ThemeToggle } from "./theme-toggle";
 const LINKS = [
   { href: "#tour", label: "Tour" },
   { href: "#chat", label: "Ask it" },
+  { href: "#tools", label: "Tools" },
   { href: "#features", label: "Features" },
   { href: "#self-host", label: "Self-host" },
   { href: "#faq", label: "FAQ" },

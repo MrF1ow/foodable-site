@@ -30,26 +30,27 @@ const GAUGE_CSS = `
 `;
 
 const ARCS = [
-  { d: "M40 320 A280 280 0 0 1 84 169", color: "var(--protein)", delay: "0.15s", duration: "0.5s" },
-  { d: "M96 152 A280 280 0 0 1 215 60", color: "var(--carbs)", delay: "0.7s", duration: "0.48s" },
-  { d: "M236 53 A280 280 0 0 1 330 40", color: "var(--fat)", delay: "1.23s", duration: "0.32s" },
+  { d: "M40 320 A280 280 0 0 1 53 235", color: "var(--protein)", delay: "0.15s", duration: "0.35s" },
+  { d: "M60 216 A280 280 0 0 1 177 79", color: "var(--carbs)", delay: "0.5s", duration: "0.55s" },
+  { d: "M196 69 A280 280 0 0 1 384 47", color: "var(--fat)", delay: "1.05s", duration: "0.6s" },
 ];
 
 const LEGEND = [
-  { name: "Protein", value: 96, goal: 210, color: "bg-protein" },
-  { name: "Carbs", value: 118, goal: 213, color: "bg-carbs" },
-  { name: "Fat", value: 42, goal: 81, color: "bg-fat" },
+  { name: "Protein", value: 56, goal: 140, color: "bg-protein" },
+  { name: "Carbs", value: 119, goal: 230, color: "bg-carbs" },
+  { name: "Fat", value: 56, goal: 70, color: "bg-fat" },
 ];
 
-// S M T W T F S, 1 to 7. Today is the 7th. `dot` is the day's marker colour.
+// S M T W T F S, 20 to 26 December. Today is Sunday the 20th, like the Today
+// page in the app window below. `dot` is the day's marker colour.
 const WEEK = [
-  { letter: "S", day: 1, dot: "bg-kcal" },
-  { letter: "M", day: 2, dot: "" },
-  { letter: "T", day: 3, dot: "bg-kcal" },
-  { letter: "W", day: 4, dot: "bg-brand" },
-  { letter: "T", day: 5, dot: "bg-brand" },
-  { letter: "F", day: 6, dot: "bg-brand" },
-  { letter: "S", day: 7, dot: "bg-kcal", today: true },
+  { letter: "S", day: 20, dot: "bg-kcal", today: true },
+  { letter: "M", day: 21, dot: "" },
+  { letter: "T", day: 22, dot: "" },
+  { letter: "W", day: 23, dot: "" },
+  { letter: "T", day: 24, dot: "" },
+  { letter: "F", day: 25, dot: "" },
+  { letter: "S", day: 26, dot: "" },
 ];
 
 export function Hero() {

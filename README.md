@@ -25,6 +25,6 @@ bun run lint
 
 ## Screenshots
 
-`public/shots/{app,phone,chat}/` hold one image per theme: the desktop app pages for the hero's app window, the phone screens for the Tour, and the in-chat cards. For now they are 2× exports of the FigCraft design, because the main repo can't render the redesigned app pages yet. AGENTS.md's Screenshots section has the paths and how to recapture them from the real app once it can.
+`public/shots/{app,phone,chat}/` hold one image per theme: the desktop app pages for the hero's app window, the phone screens for the Tour, and the in-chat cards. They are captures of the real Foodable app. AGENTS.md's Screenshots section has the paths, how they are processed and how to recapture them.
 
 Brand assets in `public/brand/`, `public/favicon.ico` and `public/apple-touch-icon.png` are copied from the main repo (`bun run gen:icons` there). Accent is the logo green `#28cf8b`; text on it is `#062c1c`.

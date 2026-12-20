@@ -22,7 +22,7 @@ const NEEDS = [
   },
   {
     title: "Somewhere to run it",
-    body: "A box at home, Docker, or a small cloud host like Railway (about $5 a month).",
+    body: "A box at home, Docker Compose with the released images, or a small cloud host like Railway (about $5 a month).",
   },
 ];
 

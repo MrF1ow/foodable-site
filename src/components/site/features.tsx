@@ -8,23 +8,23 @@ import { Reveal } from "./reveal";
 type SoonTone = "text-over" | "text-warn" | "text-faint";
 
 const SOON: { when: string; tone: SoonTone; name: string; qty: string }[] = [
-  { when: "Tomorrow", tone: "text-over", name: "Salmon", qty: "1 lb" },
-  { when: "2 days", tone: "text-warn", name: "Baby spinach", qty: "½ bag" },
-  { when: "3 days", tone: "text-warn", name: "Cooked rice", qty: "3 cups" },
-  { when: "5 days", tone: "text-faint", name: "Greek yogurt", qty: "12 oz" },
+  { when: "Tomorrow", tone: "text-over", name: "Baby spinach", qty: "120 g" },
+  { when: "2 days", tone: "text-warn", name: "Avocado", qty: "2" },
+  { when: "2 days", tone: "text-warn", name: "Chicken thighs", qty: "700 g" },
+  { when: "2 days", tone: "text-warn", name: "Salmon", qty: "300 g" },
 ];
 
 const LINES = [
-  { name: "Kirkland 2% milk", qty: "1 gal", done: false },
-  { name: "Large eggs", qty: "24", done: false },
-  { name: "Olive oil", qty: "1 bottle", done: true },
+  { name: "Organic Baby Spinach", qty: "284 g", done: false },
+  { name: "Mushrooms", qty: "300 g", done: false },
+  { name: "Banana", qty: "6", done: true },
 ];
 
 const NUTRITION = [
-  { label: "Water", pct: 53, bar: "bg-water", value: "1.6 / 3 L" },
-  { label: "Fiber", pct: 47, bar: "bg-carbs", value: "18 / 38 g" },
-  { label: "Sugar", pct: 62, bar: "bg-kcal", value: "31 / 50 g" },
-  { label: "Caffeine", pct: 45, bar: "bg-fat", value: "180 / 400 mg" },
+  { label: "Water", pct: 64, bar: "bg-water", value: "1.6 / 2.5 L" },
+  { label: "Fiber", pct: 90, bar: "bg-carbs", value: "27 / 30 g" },
+  { label: "Sugar", pct: 47, bar: "bg-kcal", value: "21 / 45 g" },
+  { label: "Caffeine", pct: 33, bar: "bg-fat", value: "130 / 400 mg" },
 ];
 
 const FILES = ["meals.csv", "water.csv", "weight.csv", "goals.csv"];
@@ -109,10 +109,10 @@ export function Features() {
             <div className="mt-auto pt-5">
               <div className="mb-2 flex gap-1.5">
                 <span className="inline-flex h-7 items-center rounded-full bg-foreground px-3 text-[13px] text-background">
-                  Costco 5
+                  Trader Joe’s
                 </span>
                 <span className="inline-flex h-7 items-center rounded-full bg-raised px-3 text-[13px] text-muted-foreground">
-                  Trader Joe’s 3
+                  Costco
                 </span>
               </div>
               <ul>
@@ -151,20 +151,20 @@ export function Features() {
             <div className="mt-auto pt-5">
               <div className="rounded-2xl bg-raised p-3.5 text-[13px]">
                 <small className="block text-[10.5px] font-medium tracking-[0.08em] text-faint uppercase">
-                  Uses all three
+                  4 servings · 35 min
                 </small>
                 <b className="mt-1 mb-0.5 block text-sm font-medium">
-                  Salmon, rice &amp; spinach
+                  Chickpea coconut curry
                 </b>
                 <span className="text-xs text-faint">
-                  25 min · 640 kcal per serving
+                  678 kcal · 18 g protein per serving
                 </span>
                 <div aria-hidden className="mt-3 flex gap-1.5">
                   <span className="inline-flex h-8 flex-1 items-center justify-center rounded-full bg-brand text-[13px] font-semibold text-on-brand">
-                    Cook it
+                    Cook
                   </span>
                   <span className="inline-flex h-8 items-center justify-center rounded-full bg-panel px-[22px] text-[13px] font-semibold">
-                    Plan
+                    Log
                   </span>
                 </div>
               </div>
@@ -199,26 +199,26 @@ export function Features() {
 
           <Card title="Made for two (or more)" delay={0.12}>
             <Blurb>
-              Everyone keeps their own goals and log. Allergies apply to the
-              house.
+              Everyone keeps their own goals and log, and their own take on a
+              recipe. Allergies apply to the house.
             </Blurb>
             <div className="mt-auto grid gap-2 pt-5 text-[13px]">
               <div className="flex items-center gap-2.5">
                 <span className="grid size-[30px] flex-none place-items-center rounded-full bg-raised text-[11px] font-semibold">
-                  EF
+                  M
                 </span>
-                You
+                Maya
                 <em className="ml-auto text-xs text-faint not-italic">
-                  2,421 kcal goal
+                  Owner · 2,100 kcal goal
                 </em>
               </div>
               <div className="flex items-center gap-2.5">
                 <span className="grid size-[30px] flex-none place-items-center rounded-full bg-protein/20 text-[11px] font-semibold">
-                  +1
+                  J
                 </span>
-                Your partner
+                Jordan
                 <em className="ml-auto text-xs text-faint not-italic">
-                  1,850 kcal goal
+                  Member · own goals
                 </em>
               </div>
               <div className="flex items-center gap-2.5">
