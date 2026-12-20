@@ -20,11 +20,11 @@ bun run lint
 ## Layout
 
 - `src/app/page.tsx` assembles the sections in `src/components/site/`.
-- `src/components/ui/` holds the shadcn / Magic UI components as the registry ships them (`bunx shadcn@latest add @magicui/<name>`). They are excluded from lint. Local change: `safari.tsx` and `iphone.tsx` give their SVG mask ids a per-instance `useId()` suffix, because several frames share the page and the light/dark twins sit in `display: none` wrappers, which breaks a shared id.
+- `src/components/ui/` holds the shadcn / Magic UI components as the registry ships them (`bunx shadcn@latest add @magicui/<name>`). They are excluded from lint. Local change: `safari.tsx` and `iphone.tsx` give their SVG mask ids a per-instance `useId()` suffix, because several frames share the page, which breaks a shared id.
 - `src/lib/site.ts` holds the repo and docs URLs.
 
-## Screenshots
+## App UI
 
-`public/shots/{app,phone,chat}/` hold one image per theme: the desktop app pages for the hero's app window, the phone screens for the Tour, and the in-chat cards. They are captures of the real Foodable app. AGENTS.md's Screenshots section has the paths, how they are processed and how to recapture them.
+The app windows, phone screens and in-chat cards are React and CSS (`src/components/app/` and `src/components/site/cards/`), built to match the real Foodable app in light and dark. There are no screenshots to keep up to date. AGENTS.md's "App UI in code" section has the details.
 
 Brand assets in `public/brand/`, `public/favicon.ico` and `public/apple-touch-icon.png` are copied from the main repo (`bun run gen:icons` there). Accent is the logo green `#28cf8b`; text on it is `#062c1c`.

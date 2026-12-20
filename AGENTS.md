@@ -23,12 +23,12 @@ There is no formatter yet. Do not add Prettier: the owner wants Bun-only tooling
 ## Layout
 
 - `src/app/page.tsx` puts the sections together in order: Nav, Hero, Tour, Story, Loop, Chat, Tools, Features, SelfHost, Faq, FinalCta, Footer.
-- `src/components/site/` holds one file per section, plus the hero's clickable app window `app-demo.tsx` and the small helpers `logo.tsx`, `themed-shot.tsx`, `theme-toggle.tsx`, `reveal.tsx`, `agent-prompt.tsx` and `github-icon.tsx`.
+- `src/components/site/` holds one file per section, plus the hero's clickable app window `app-demo.tsx` and the small helpers `logo.tsx`, `themed-shot.tsx` (`Themed`), `theme-toggle.tsx`, `reveal.tsx`, `agent-prompt.tsx` and `github-icon.tsx`.
 - `src/components/ui/` holds vendored shadcn / Magic UI components, kept as the registry ships them and excluded from lint. Two local changes: `safari.tsx` and `iphone.tsx` add a per-instance `useId()` suffix to their SVG mask and clip ids, and `magic-card.tsx` ignores touch pointers so its glow is mouse-only (marked "Local change"). Keep both if you re-pull them (see Gotchas).
 - `src/lib/site.ts` holds the site, repo, docs and upstream URLs. Link through these constants and never hardcode the URLs.
 - `src/lib/mcp-tools.ts` holds the MCP tool inventory behind the Tools section and the Chat counts.
 - `src/app/globals.css` holds the theme tokens. Besides the shadcn ones it has the design tokens `--panel`, `--raised`, `--track`, `--line`, `--text-2`, `--text-3`, `--accent-text` and `--glass`, exposed as Tailwind colours (`bg-panel`, `bg-raised`, `bg-track`, `border-line`, `text-faint`, `text-brand-text`, `bg-glass`). `--text-2` is `text-muted-foreground`.
-- `public/shots/{app,phone,chat}/` hold the app screenshots, `public/brand/` the logo SVGs.
+- `src/components/app/` holds the app's pages as React (see "App UI in code"), `src/components/site/cards/` the in-chat cards, `public/brand/` the logo SVGs.
 
 ## Brand and design
 
@@ -51,19 +51,18 @@ Every claim on the page must be true of the main repo. Check there before changi
 - **Supported clients:** any MCP client over HTTP with OAuth. The owner uses Claude and Grok.
 - **Self-host steps** mirror `README.md` and `docs/self-hosting.md` there.
 
-## Screenshots
+## App UI in code
 
-Real captures of `MrF1ow/foodable` main `606017b1` (seeded "Parker Household"): desktop 1440×1000 @2x, phone 390×844 @3x, light and dark. Save as WebP (quality 82):
+The app windows, phone screens and in-chat cards are React and CSS, not images, so both themes stay crisp and nothing goes stale as a bitmap. Never add screenshots. They are built to match real captures of `MrF1ow/foodable` (seeded "Parker Household"), which are only a design reference:
 
-- `public/shots/app/{today,kitchen,groceries,recipes,trends}-{light,dark}.webp` are desktop pages with the sidebar (first 496 px at 2×) and blank tail cropped off. `recipes` is a recipe's detail page.
-- `public/shots/phone/{today,fridge,grocery,recipes,trends}-{light,dark}.webp` are single screens resized to 780 px wide, with the app's tab bar baked in. The Tour lays invisible buttons over it (none on `recipes`, whose bar is Log and Cook).
-- `public/shots/chat/{grocery-list,use-soon,meal-logged,nutrition-summary,restock-nudge,trends}-{light,dark}.webp` are in-chat cards, cropped to the card with transparent rounded corners (drop the harness frame and footer).
-
-Get the path with `shot(kind, name, theme)` from `themed-shot.tsx`, and swap themes with `<Themed light={…} dark={…} />`. `phone/grocery` and `phone/trends` have no dark capture yet: `LIGHT_ONLY` there falls back to light. Add the `-dark.webp` and delete its entry.
+- `src/components/app/` has `today`, `kitchen` (fridge, groceries, usuals), `recipes` (list and detail) and `trends`, with shared pieces in `kit.tsx`. Each page uses container queries (`@container/app`): two columns from `@2xl/app` (672px), the phone layout below it. `app-demo.tsx` (hero window) and `tour.tsx` (phone, scaled into the iPhone frame with its own tab bar) render the same pages.
+- `src/components/site/cards/` has the in-chat cards, one file each, listed in `index.ts`.
+- Use only theme tokens (`bg-panel`, `border-line`, `text-protein`, …), never a hard-coded colour, so a page is right in light and dark with no per-theme code.
+- To recapture references, run `bun run preview:app` in the main repo (fixture pages at `http://localhost:4787/<page>-<light|dark>.html`) and screenshot them with headless Chromium (phone pages at 390×844).
 
 ## Gotchas (each was a real bug here)
 
-- **Duplicate SVG ids blank the device frames.** The Safari and iPhone frames mask their screens by id. With several frames on the page, and the dark twins inside `display: none`, a shared id breaks every other frame and the screenshot disappears. That is why the ids use `useId()`.
+- **Duplicate SVG ids blank the device frames.** The Safari and iPhone frames mask their screens by id. With several frames on the page, a shared id breaks every other frame and the screen disappears. That is why the ids use `useId()`.
 - **Swap themed content with wrapper divs.** Use `Themed` (wrapper divs) rather than `hidden dark:block` on a component that sets its own `display` (`inline-block`). Which class wins then depends on CSS order.
 - **Marquees inside grid items cause horizontal overflow on mobile.** A grid item's `min-width: auto` grows to the marquee's full width, and the page was once 4364px wide at 390px. Two-column section grids use `[&>*]:min-w-0`, and `<main>` has `overflow-x-clip`. After any layout change, check the page at 390px wide.
 - **Bento visuals sit at the bottom of fixed-height rows.** Rows are 310px, 310px and 132px at `lg` and up and auto below it. A visual that grows taller than its row pushes into the card's title, so check the cards at 1024px and 1280px after changing one.

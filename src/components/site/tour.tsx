@@ -1,19 +1,28 @@
 "use client";
 
 import {
+  BookOpen,
+  Calendar,
   ChevronRight,
+  Refrigerator,
+  Search,
   Smartphone,
+  TrendingUp,
+  type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
 
+import { KitchenView } from "@/components/app/kitchen";
+import { RecipeDetailView, RecipesView } from "@/components/app/recipes";
+import { TodayView } from "@/components/app/today";
+import { TrendsView } from "@/components/app/trends";
 import { Iphone } from "@/components/ui/iphone";
 import { cn } from "@/lib/utils";
 
 import { Reveal } from "./reveal";
-import { shot, Themed } from "./themed-shot";
 
 type Tab = "today" | "kitchen" | "recipes" | "trends";
-type Screen = "today" | "fridge" | "grocery" | "recipes" | "trends";
+type Screen = "today" | "fridge" | "grocery" | "usuals" | "recipes" | "recipe" | "trends";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "today", label: "Today" },
@@ -29,9 +38,7 @@ const DEFAULT_SCREEN: Record<Tab, Screen> = {
   trends: "trends",
 };
 
-const SCREENS: Screen[] = ["today", "fridge", "grocery", "recipes", "trends"];
-
-type Row = { label: string; text: string; screen?: "fridge" | "grocery" };
+type Row = { label: string; text: string; screen?: Screen };
 
 const COPY: Record<Tab, { title: string; rows: Row[] }> = {
   today: {
@@ -71,6 +78,7 @@ const COPY: Record<Tab, { title: string; rows: Row[] }> = {
       {
         label: "Usuals",
         text: "The things you always buy, restocked on schedule.",
+        screen: "usuals",
       },
     ],
   },
@@ -85,10 +93,12 @@ const COPY: Record<Tab, { title: string; rows: Row[] }> = {
       {
         label: "Cook",
         text: "Ingredients come out of stock and a portion is logged for each person who ate.",
+        screen: "recipe",
       },
       {
         label: "Your version",
         text: "Swap an ingredient or change a portion, just for you.",
+        screen: "recipe",
       },
     ],
   },
@@ -102,16 +112,32 @@ const COPY: Record<Tab, { title: string; rows: Row[] }> = {
   },
 };
 
-// The phone screens carry the app's own tab bar. These invisible buttons sit
-// over its four tabs (x is the centre, as a percentage of the screen's
-// width) so tapping one works like the real thing. The recipe screen swaps the
-// bar for Log and Cook buttons, so it gets none.
-const TAB_SPOTS: { tab: Tab; label: string; x: number }[] = [
-  { tab: "today", label: "Today", x: 22.2 },
-  { tab: "kitchen", label: "Kitchen", x: 35.4 },
-  { tab: "recipes", label: "Recipes", x: 64.1 },
-  { tab: "trends", label: "Trends", x: 77.4 },
+const BAR: { tab: Tab | "search"; label: string; Icon: LucideIcon }[] = [
+  { tab: "today", label: "Today", Icon: Calendar },
+  { tab: "kitchen", label: "Kitchen", Icon: Refrigerator },
+  { tab: "search", label: "Search", Icon: Search },
+  { tab: "recipes", label: "Recipes", Icon: BookOpen },
+  { tab: "trends", label: "Trends", Icon: TrendingUp },
 ];
+
+function PhoneScreen({ screen }: { screen: Screen }) {
+  switch (screen) {
+    case "today":
+      return <TodayView />;
+    case "fridge":
+      return <KitchenView tab="fridge" />;
+    case "grocery":
+      return <KitchenView tab="groceries" />;
+    case "usuals":
+      return <KitchenView tab="usuals" />;
+    case "recipes":
+      return <RecipesView />;
+    case "recipe":
+      return <RecipeDetailView />;
+    case "trends":
+      return <TrendsView />;
+  }
+}
 
 // A 1px transparent GIF. It makes the Iphone frame punch its screen out of the
 // bezel (it only does that when it has media), so the live screen below shows.
@@ -218,7 +244,7 @@ export function Tour() {
                         <button
                           type="button"
                           aria-pressed={screen === row.screen}
-                          onClick={() => show("kitchen", row.screen)}
+                          onClick={() => show(tab, row.screen)}
                           className="-mx-2.5 flex w-[calc(100%+20px)] cursor-pointer items-baseline gap-3 rounded-[10px] px-2.5 py-3 text-left text-muted-foreground transition-colors hover:bg-raised"
                         >
                           {body}
@@ -246,47 +272,53 @@ export function Tour() {
                   className="absolute z-0 overflow-hidden bg-background"
                   style={SCREEN_BOX}
                 >
-                  {SCREENS.map((name) => (
+                  <div className="relative h-[843.5px] w-[389.5px] origin-top-left scale-[0.577] md:scale-[0.693]">
                     <div
-                      key={name}
-                      hidden={name !== screen}
-                      className="motion-safe:animate-in fade-in fill-mode-both duration-300"
+                      key={screen}
+                      className="h-full overflow-hidden pt-[54px] motion-safe:animate-in fade-in fill-mode-both duration-300"
                     >
-                      <Themed
-                        light={
-                          <img
-                            src={shot("phone", name, "light")}
-                            alt={`The ${name} screen of the Foodable app`}
-                            loading="lazy"
-                            className="block h-auto w-full"
-                          />
-                        }
-                        dark={
-                          <img
-                            src={shot("phone", name, "dark")}
-                            alt={`The ${name} screen of the Foodable app`}
-                            loading="lazy"
-                            className="block h-auto w-full"
-                          />
-                        }
-                      />
+                      <PhoneScreen screen={screen} />
                     </div>
-                  ))}
-                  {screen !== "recipes" && (
-                    <div role="group" aria-label="App tabs">
-                      {TAB_SPOTS.map((t) => (
-                        <button
-                          key={t.tab}
-                          type="button"
-                          aria-label={t.label}
-                          aria-pressed={tab === t.tab}
-                          onClick={() => show(t.tab)}
-                          style={{ left: `${t.x}%` }}
-                          className="absolute top-[91%] h-[6%] w-[14%] -translate-x-1/2 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-brand"
+                    {screen !== "recipe" && (
+                      <>
+                        <div
+                          aria-hidden
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-[130px] bg-gradient-to-t from-background via-background/80 to-transparent"
                         />
-                      ))}
-                    </div>
-                  )}
+                        <div
+                          role="group"
+                          aria-label="App tabs"
+                          className="absolute inset-x-[56px] bottom-[34px] flex h-[58px] items-center justify-between rounded-full border border-line bg-glass px-3.5 shadow-[0_8px_30px_-12px_rgb(0_0_0/.25)] backdrop-blur-xl"
+                        >
+                          {BAR.map(({ tab: t, label, Icon }) =>
+                            t === "search" ? (
+                              <span
+                                key={t}
+                                aria-hidden
+                                className="grid size-[50px] place-items-center rounded-full bg-brand text-on-brand"
+                              >
+                                <Icon className="size-[22px]" />
+                              </span>
+                            ) : (
+                              <button
+                                key={t}
+                                type="button"
+                                aria-label={label}
+                                aria-pressed={tab === t}
+                                onClick={() => show(t)}
+                                className="relative grid size-11 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-brand"
+                              >
+                                <Icon className="size-[22px]" aria-hidden />
+                                {tab === t && (
+                                  <i className="absolute bottom-0.5 size-1 rounded-full bg-brand" />
+                                )}
+                              </button>
+                            ),
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </div>
                 <Iphone src={BLANK} className="pointer-events-none" />
               </div>

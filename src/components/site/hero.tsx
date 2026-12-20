@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 import { AppDemo } from "./app-demo";
 import { GithubIcon } from "./github-icon";
 import { Reveal } from "./reveal";
-import { shot } from "./themed-shot";
 
 const GREENS = ["#28cf8b", "#7ee2b8", "#14a86c", "#b6f0d6"];
 
@@ -59,21 +58,6 @@ export function Hero() {
       id="top"
       className="relative overflow-hidden pt-24 text-center md:pt-[126px]"
     >
-      {/* The Today screenshot is the first image in the app window, just
-          below the fold. React hoists these into <head>; `media` fetches only
-          the twin for the system theme. */}
-      <link
-        rel="preload"
-        as="image"
-        href={shot("app", "today", "light")}
-        media="(prefers-color-scheme: light)"
-      />
-      <link
-        rel="preload"
-        as="image"
-        href={shot("app", "today", "dark")}
-        media="(prefers-color-scheme: dark)"
-      />
       <style>{GAUGE_CSS}</style>
       <DotPattern
         className={cn(
