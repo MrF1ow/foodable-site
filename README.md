@@ -20,7 +20,7 @@ bun run lint
 ## Layout
 
 - `src/app/page.tsx` assembles the sections in `src/components/site/`.
-- `src/components/ui/` holds the shadcn / Magic UI components as the registry ships them (`bunx shadcn@latest add @magicui/<name>`). They are excluded from lint. Local change: `safari.tsx` and `iphone.tsx` give their SVG mask ids a per-instance `useId()` suffix, because several frames share the page, which breaks a shared id.
+- `src/components/ui/` holds the shadcn / Magic UI components as the registry ships them (`bunx shadcn@latest add @magicui/<name>`). They are excluded from lint. Two local changes: `safari.tsx` and `iphone.tsx` give their SVG mask ids a per-instance `useId()` suffix, because several frames share the page, which breaks a shared id, and `magic-card.tsx` ignores touch pointers so its glow is mouse-only. Keep both when re-pulling.
 - `src/lib/site.ts` holds the repo and docs URLs.
 
 ## App UI

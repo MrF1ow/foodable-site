@@ -18,7 +18,7 @@ Use Bun for everything. Do not use npm, pnpm, yarn or npx.
 - `bun run lint` runs ESLint.
 - `bunx shadcn@latest add @magicui/<name>` adds a Magic UI component to `src/components/ui/`.
 
-There is no formatter yet. Do not add Prettier: the owner wants Bun-only tooling. `bun fmt` will be adopted once Bun 1.4.4 is stable, and until then it exists only in canary. Match the surrounding style: 2-space indent, double quotes and semicolons in `src/components/site/`.
+There is no formatter. Do not add Prettier: the owner wants Bun-only tooling. The owner plans to adopt `bun fmt`; until `package.json` has a format script, match the surrounding style: 2-space indent, double quotes and semicolons in `src/components/site/`.
 
 ## Layout
 
@@ -65,7 +65,7 @@ The app windows, phone screens and in-chat cards are React and CSS, not images, 
 - **Duplicate SVG ids blank the device frames.** The Safari and iPhone frames mask their screens by id. With several frames on the page, a shared id breaks every other frame and the screen disappears. That is why the ids use `useId()`.
 - **Marquees inside grid items cause horizontal overflow on mobile.** A grid item's `min-width: auto` grows to the marquee's full width, and the page was once 4364px wide at 390px. Two-column section grids use `[&>*]:min-w-0`, and `<main>` has `overflow-x-clip`. After any layout change, check the page at 390px wide.
 - **Bento visuals sit at the bottom of fixed-height rows.** Rows are 310px, 310px and 132px at `lg` and up and auto below it. A visual that grows taller than its row pushes into the card's title, so check the cards at 1024px and 1280px after changing one.
-- **Never hide the hero behind JavaScript.** The hero used Magic UI's `BlurFade`, which renders at `opacity: 0` until React hydrates, and that pushed mobile LCP to ~13s. Every section now uses `Reveal` (`reveal.tsx`), one CSS entrance: it plays on first paint by default, and with `inView` it waits until scrolled to. Use it for entrances so all sections move the same way, and never put `inView` on anything in the first screen. Without JavaScript an `inView` entrance would never un-pause, so a `<noscript>` style in `layout.tsx` turns off every `Reveal` animation (`data-reveal`).
+- **Never hide the hero behind JavaScript.** Anything that renders at `opacity: 0` until React hydrates, as Magic UI's `BlurFade` does, pushes mobile LCP to ~13s. Every section uses `Reveal` (`reveal.tsx`), one CSS entrance: it plays on first paint by default, and with `inView` it waits until scrolled to. Use it for entrances so all sections move the same way, and never put `inView` on anything in the first screen. Without JavaScript an `inView` entrance would never un-pause, so a `<noscript>` style in `layout.tsx` turns off every `Reveal` animation (`data-reveal`).
 - **Pointer-following effects flicker on touch.** A finger that lands on a `MagicCard` while scrolling sends pointer enter/move/leave, so the glow snapped to it and back. Hover effects are desktop-only: ignore `pointerType === "touch"` in pointer handlers. Tailwind's `hover:` already skips touch screens.
 - **A ShimmerButton inside a link is two tab stops.** `ShimmerButton` renders a `<button>`, so wrapping it in `<a href>` (as every CTA here does) makes keyboard users tab twice. Give the inner button `tabIndex={-1}`; the link takes focus and Enter.
 - **Static export only.** Do not add server features (route handlers, `next/image` optimization, ISR, middleware). `images.unoptimized` is on, and `<img>` is fine.
